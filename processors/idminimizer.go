@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"strconv"
+	"sync"
 
 	"github.com/public-transport/gtfsparser"
 	gtfs "github.com/public-transport/gtfsparser/gtfs"
@@ -34,103 +35,42 @@ type IDMinimizer struct {
 
 // Run this IDMinimizer on a feed
 func (minimizer IDMinimizer) Run(feed *gtfsparser.Feed) {
-	j := 9
-	if minimizer.KeepStations {
-		j = j - 1
-	}
-	if minimizer.KeepTrips {
-		j = j - 1
-	}
-	if minimizer.KeepRoutes {
-		j = j - 1
-	}
-	if minimizer.KeepShapes {
-		j = j - 1
-	}
-	if minimizer.KeepAgencies {
-		j = j - 1
-	}
-	if minimizer.KeepServices {
-		j = j - 1
-	}
-	if minimizer.KeepFares {
-		j = j - 1
-	}
-	if minimizer.KeepLevels {
-		j = j - 1
-	}
-	if minimizer.KeepPathways {
-		j = j - 1
-	}
-	if minimizer.KeepAttributions {
-		j = j - 1
-	}
 	fmt.Fprintf(os.Stdout, "Minimizing ids... ")
-	sem := make(chan empty, j)
 
+	var wg sync.WaitGroup
 	if !minimizer.KeepTrips {
-		go func() {
-			minimizer.minimizeTripIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizeTripIds(feed) })
 	}
 	if !minimizer.KeepStations {
-		go func() {
-			minimizer.minimizeStopIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizeStopIds(feed) })
 	}
 	if !minimizer.KeepRoutes {
-		go func() {
-			minimizer.minimizeRouteIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizeRouteIds(feed) })
 	}
 	if !minimizer.KeepShapes {
-		go func() {
-			minimizer.minimizeShapeIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizeShapeIds(feed) })
 	}
 	if !minimizer.KeepAgencies {
-		go func() {
-			minimizer.minimizeAgencyIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizeAgencyIds(feed) })
 	}
 	if !minimizer.KeepServices {
-		go func() {
-			minimizer.minimizeServiceIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizeServiceIds(feed) })
 	}
 	if !minimizer.KeepFares {
-		go func() {
-			minimizer.minimizeFareIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizeFareIds(feed) })
 	}
 	if !minimizer.KeepPathways {
-		go func() {
-			minimizer.minimizePathwayIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizePathwayIds(feed) })
 	}
 	if !minimizer.KeepLevels {
-		go func() {
-			minimizer.minimizeLevelIds(feed)
-			sem <- empty{}
-		}()
+		wg.Go(func() { minimizer.minimizeLevelIds(feed) })
 	}
-	if !minimizer.KeepAttributions {
-		go func() {
-			minimizer.minimizeAttributionIds(feed)
-			sem <- empty{}
-		}()
-	}
+	wg.Wait()
 
-	for i := 0; i < j; i++ {
-		<-sem
+	// Attributions live on agencies, routes and trips. Their maps must be
+	// finished before we can traverse them.
+	if !minimizer.KeepAttributions {
+		minimizer.minimizeAttributionIds(feed)
 	}
 
 	fmt.Fprintf(os.Stdout, "done.\n")

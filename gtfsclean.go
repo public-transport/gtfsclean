@@ -332,14 +332,14 @@ func main() {
 			json, err := os.ReadFile(polyFile)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "\nCould not parse polygon filter file: ")
-				fmt.Fprintf(os.Stderr, err.Error()+".\n")
+				fmt.Fprintf(os.Stderr, "%v.\n", err)
 				os.Exit(1)
 			}
 			fc1, err := geojson.UnmarshalFeatureCollection(json)
 
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "\nCould not parse polygon filter file: ")
-				fmt.Fprintf(os.Stderr, err.Error()+".\n")
+				fmt.Fprintf(os.Stderr, "%v.\n", err)
 				os.Exit(1)
 			}
 
@@ -357,7 +357,7 @@ func main() {
 			bytes, err := os.ReadFile(polyFile)
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "\nCould not parse polygon filter file: ")
-				fmt.Fprintf(os.Stderr, err.Error()+".\n")
+				fmt.Fprintf(os.Stderr, "%v.\n", err)
 				os.Exit(1)
 			}
 
@@ -374,7 +374,7 @@ func main() {
 
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "\nCould not parse polygon filter: ")
-				fmt.Fprintf(os.Stderr, err.Error()+".\n")
+				fmt.Fprintf(os.Stderr, "%v.\n", err)
 				os.Exit(1)
 			}
 		}
@@ -397,7 +397,7 @@ func main() {
 
 			if err != nil {
 				fmt.Fprintf(os.Stderr, "\nCould not parse bounding box filter: ")
-				fmt.Fprintf(os.Stderr, err.Error()+".\n")
+				fmt.Fprintf(os.Stderr, "%v.\n", err)
 				os.Exit(1)
 			}
 		}
@@ -640,7 +640,7 @@ func main() {
 		}
 
 		if *useShapeRemeasurer || *useShapeMinimizer || *useRedShapeRemover || *useStopTimeRemeasurer {
-			minzers = append(minzers, processors.ShapeRemeasurer{*useStopTimeRemeasurer})
+			minzers = append(minzers, processors.ShapeRemeasurer{Force: *useStopTimeRemeasurer})
 		}
 
 		if *useShapeMinimizer {
